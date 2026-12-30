@@ -52,7 +52,7 @@ export default async req => {
     if (!secret) return home('?koppel=server');
     if (path === '/api/login') {
       const state = randomBytes(24).toString('base64url');
-      const q = new URLSearchParams({ client_id: CID, redirect_uri: uri, response_type: 'code', scope: SCOPES, access_type: 'offline', prompt: 'consent', state });
+      const q = new URLSearchParams({ client_id: CID, redirect_uri: uri, response_type: 'code', scope: SCOPES, access_type: 'offline', prompt: 'select_account consent', state });
       return reply(302, null, [cookie('st', state, 600)], { Location: `${AUTH}?${q}` });
     }
     const wis = cookie('st', '', 0), code = url.searchParams.get('code');
@@ -73,8 +73,8 @@ export default async req => {
   if (!secret) return reply(503, { error: 'server' });
   const raw = read(req, 'gh'), rt = raw && unseal(secret, raw);
 
+  // Alleen dit apparaat: intrekken bij Google zou ook de andere apparaten uitloggen
   if (path === '/api/logout') {
-    if (rt) await post(REVOKE, { token: rt }).catch(() => {});
     return reply(200, { ok: true }, [cookie('gh', '', 0)]);
   }
   if (!rt) return reply(401, { error: 'niet gekoppeld' });
