@@ -81,7 +81,9 @@ label{display:block;font-size:15px;font-weight:500}input,select,textarea{display
 #dock .ic{width:46px;height:46px;border-radius:13px;transform-origin:50% 100%;transition:transform .16s;box-shadow:inset 0 1px 0 #ffffff8c,0 5px 12px -4px #0008}#dock .ic svg{width:26px;height:26px}
 #dock [aria-current]::after{content:"";position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
 #toast{position:fixed;z-index:40;left:50%;bottom:112px;translate:-50% 0;display:flex;gap:14px;align-items:center;background:#17171ff2;color:#fff;border-radius:14px;padding:6px 16px;min-height:48px;width:max-content;max-width:calc(100vw - 24px)}#toast button{white-space:nowrap;color:#9cc8ff;font-weight:600;min-height:44px}
+@media(max-width:899px){.nl #dock{bottom:max(66px,calc(env(safe-area-inset-bottom) + 56px))}.nl #toast{bottom:168px}.nl body::after{content:"";display:block;height:56px}}
 </style>
+<script>if(location.hostname.endsWith('.netlify.app'))document.documentElement.classList.add('nl')</script>
 <nav id="dock" aria-label="Tabs"></nav>
 <div id="veil" data-a="close" hidden></div>
 <section id="win" role="dialog" aria-labelledby="wt" hidden><div class="tb"><button class="tl" data-a="close" aria-label="Sluiten"><i style="background:#ff5f57">×</i></button><button class="tl" data-a="close" aria-label="Minimaliseren"><i style="background:#febc2e">−</i></button><button class="tl" data-a="max" aria-label="Vergroten"><i style="background:#28c840">+</i></button><h2 id="wt"></h2><button class="bk" data-a="back" id="bk">Terug</button></div><div id="wb"></div></section>
