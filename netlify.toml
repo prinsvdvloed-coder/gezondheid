@@ -3,3 +3,9 @@
   command = ""
 [functions]
   directory = "netlify/functions"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "connect-src 'self' https://health.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://app.netlify.com"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"

@@ -7,7 +7,7 @@ const SITE = process.env.APP_ORIGIN || 'https://hiddo-gezondheid.netlify.app';
 const TOKEN = process.env.TOKEN_URL || 'https://oauth2.googleapis.com/token';
 const AUTH = process.env.AUTH_URL || 'https://accounts.google.com/o/oauth2/v2/auth';
 const REVOKE = process.env.REVOKE_URL || 'https://oauth2.googleapis.com/revoke';
-const SCOPES = ['activity_and_fitness', 'sleep', 'health_metrics_and_measurements', 'nutrition']
+const SCOPES = 'openid email ' + ['activity_and_fitness', 'sleep', 'health_metrics_and_measurements', 'nutrition']
   .map(s => `https://www.googleapis.com/auth/googlehealth.${s}.readonly`).join(' ');
 const YEAR = 400 * 86400;
 
@@ -35,8 +35,16 @@ const home = (q, cookies) => reply(302, null, cookies, { Location: `${SITE}/${q}
 const post = (url, data) => fetch(url, { method: 'POST', body: new URLSearchParams(data), signal: AbortSignal.timeout(8000) });
 const same = (a, b) => !!a && !!b && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
+// Alleen de eigenaar mag koppelen. Het adres staat in de instellingen van Netlify, niet in deze openbare code.
+const owner = t => {
+  try {
+    const c = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString('utf8'));
+    return c.aud === CID && c.email_verified === true && c.email.toLowerCase() === process.env.ALLOWED_EMAIL.trim().toLowerCase();
+  } catch { return false; }
+};
+
 export default async req => {
-  const url = new URL(req.url), path = url.pathname, secret = process.env.GOOGLE_CLIENT_SECRET;
+  const url = new URL(req.url), path = url.pathname, secret = process.env.ALLOWED_EMAIL && process.env.GOOGLE_CLIENT_SECRET;
   const uri = `${SITE}/api/callback`;
 
   if (path === '/api/login' || path === '/api/callback') {
@@ -54,6 +62,7 @@ export default async req => {
       const r = await post(TOKEN, { code, client_id: CID, client_secret: secret, redirect_uri: uri, grant_type: 'authorization_code' });
       const j = await r.json();
       if (!r.ok || !j.refresh_token) { console.error('koppelen mislukt', r.status, j.error); return home('?koppel=fout', [wis]); }
+      if (!owner(j.id_token)) { await post(REVOKE, { token: j.refresh_token }).catch(() => {}); return home('?koppel=ander', [wis]); }
       return home('?koppel=ok', [wis, cookie('gh', seal(secret, j.refresh_token), YEAR)]);
     } catch (e) { console.error('koppelen mislukt', e.name); return home('?koppel=fout', [wis]); }
   }
